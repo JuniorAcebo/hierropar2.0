@@ -47,7 +47,7 @@
 </style>
 
 <div class="container-fluid p-0 show-modal-content">
-    
+
     <div class="border-section">
         <div class="row mb-3">
             <div class="col-md-6">
@@ -56,16 +56,16 @@
             </div>
             <div class="col-md-6 text-end">
                 <div class="badge bg-light text-dark border">
-                    <i class="far fa-clock me-1"></i> 
+                    <i class="far fa-clock me-1"></i>
                     {{ \Carbon\Carbon::parse($venta->fecha_hora)->format('d/m/Y H:i A') }}
                 </div>
             </div>
         </div>
-        
+
         <div class="section-title">
             <i class="fas fa-info-circle"></i> Datos Generales
         </div>
-        
+
         <div class="row g-3">
             <div class="col-md-3">
                 <div class="label-title">Cliente</div>
@@ -105,11 +105,11 @@
                 <div class="dropdown custom-dropdown">
                     @php
                         $estadoPago = $venta->estado_pago;
-                        $btnClass = (in_array($estadoPago, ['pendiente', '0', 0])) ? 'btn-danger' : 
-                                   ($estadoPago === 'parcial' ? 'btn-warning' : 
+                        $btnClass = (in_array($estadoPago, ['pendiente', '0', 0])) ? 'btn-danger' :
+                                   ($estadoPago === 'parcial' ? 'btn-warning' :
                                    (in_array($estadoPago, ['cancelado', 'anulado']) ? 'btn-secondary' : 'btn-success'));
-                        $statusTxt = (in_array($estadoPago, ['pendiente', '0', 0])) ? 'Pendiente' : 
-                                    ($estadoPago === 'parcial' ? 'Parcial' : 
+                        $statusTxt = (in_array($estadoPago, ['pendiente', '0', 0])) ? 'Pendiente' :
+                                    ($estadoPago === 'parcial' ? 'Parcial' :
                                     (in_array($estadoPago, ['cancelado', 'anulado']) ? ucfirst($estadoPago) : 'Pagado'));
                     @endphp
                     <button class="btn {{ $btnClass }} btn-sm dropdown-toggle w-100 text-white fw-bold" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 20px;">
@@ -193,7 +193,7 @@
         <div class="section-title">
             <i class="fas fa-shopping-cart"></i> Detalles de la Venta
         </div>
-        
+
         <div class="table-responsive">
             <table class="table table-sm table-hover border-bottom">
                 <thead>
@@ -230,7 +230,7 @@
             </table>
         </div>
     </div>
-    
+
     <div class="text-end small text-muted">
         Documento generado el {{ \Carbon\Carbon::now()->format('d/m/Y H:i:s') }}
     </div>

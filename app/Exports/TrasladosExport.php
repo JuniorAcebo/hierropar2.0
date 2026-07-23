@@ -2,13 +2,18 @@
 
 namespace App\Exports;
 
-use App\Models\Traslado;
+use App\Exports\Concerns\AppliesDefaultTableStyle;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class TrasladosExport implements FromCollection, WithHeadings, WithMapping
+class TrasladosExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithCustomStartCell, WithEvents
 {
+    use AppliesDefaultTableStyle;
+
     protected $traslados;
     protected $includeDetalles;
     protected $includeCosto;
@@ -41,7 +46,7 @@ class TrasladosExport implements FromCollection, WithHeadings, WithMapping
         }
 
         if ($this->includeCosto) {
-            $headers[] = 'Costo Envío';
+            $headers[] = 'Costo Envio';
         }
 
         $headers[] = 'Estado';
@@ -83,5 +88,24 @@ class TrasladosExport implements FromCollection, WithHeadings, WithMapping
 
         return $row;
     }
-}
 
+    public function startCell(): string
+    {
+        return 'A4';
+    }
+
+    public function reportTheme(): string
+    {
+        return 'traslado';
+    }
+
+    public function reportTitle(): string
+    {
+        return 'Reporte de Traslados';
+    }
+
+    public function reportCount(): int
+    {
+        return is_countable($this->traslados) ? count($this->traslados) : 0;
+    }
+}

@@ -112,7 +112,7 @@
                         </div>
                         <input type="hidden" name="cliente_id" id="cliente_id" required>
                         <div id="cliente_seleccionado_card" class="mt-2 p-2 border rounded bg-light" style="display: none; font-size: 13px;">
-                            <strong>Cliente Seleccionado:</strong> <span id="cliente_seleccionado_nombre" class="fw-bold"></span> 
+                            <strong>Cliente Seleccionado:</strong> <span id="cliente_seleccionado_nombre" class="fw-bold"></span>
                             <span class="badge bg-info ms-2" id="cliente_seleccionado_descuento"></span>
                             <button type="button" class="btn-close float-end" id="btn_quitar_cliente" style="font-size: 10px;"></button>
                         </div>
@@ -321,8 +321,8 @@
                 const dropdown = $('#clientes_dropdown');
                 if (q.length < 1) { dropdown.hide(); return; }
 
-                const matches = CLIENTES.filter(c => 
-                    c.persona.razon_social.toLowerCase().includes(q) || 
+                const matches = CLIENTES.filter(c =>
+                    c.persona.razon_social.toLowerCase().includes(q) ||
                     (c.persona.numero_documento && c.persona.numero_documento.toLowerCase().includes(q))
                 ).slice(0, 10);
 

@@ -121,7 +121,7 @@
     @include('admin.layouts.partials.alert')
 
     <div class="container-fluid px-4 py-4">
-        
+
         <div class="page-header">
             <div>
                 <h1 class="page-title">Ajuste de Stock</h1>
@@ -193,7 +193,7 @@
 
                                 <div class="col-md-4 form-section">
                                     <label class="form-label">Cantidad</label>
-                                    <input type="number" step="0.001" name="cantidad" class="form-control" 
+                                    <input type="number" step="0.001" name="cantidad" class="form-control"
                                            placeholder="0.000" required min="0.001" value="{{ old('cantidad') }}">
                                     <small id="stockActualText" class="text-muted d-block mt-1">Stock actual: --</small>
                                     @error('cantidad')
@@ -204,7 +204,7 @@
 
                             <div class="form-section">
                                 <label class="form-label">Motivo (opcional)</label>
-                                <textarea name="motivo" class="form-control" rows="2" 
+                                <textarea name="motivo" class="form-control" rows="2"
                                           placeholder="Ingrese el motivo del ajuste...">{{ old('motivo') }}</textarea>
                                 @error('motivo')
                                     <small class="text-danger">{{ $message }}</small>

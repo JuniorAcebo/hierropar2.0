@@ -146,7 +146,7 @@
 
 @section('content')
     <div class="container-fluid px-4 py-4">
-        
+
         <div class="page-header">
             <div>
                 <h1 class="page-title">Historial de Ajustes</h1>
@@ -178,7 +178,7 @@
                                 <span class="input-group-text bg-white border-end-0">
                                     <i class="fas fa-search text-muted small"></i>
                                 </span>
-                                <input type="text" name="busqueda" class="form-control form-control-clean border-start-0 ps-0" 
+                                <input type="text" name="busqueda" class="form-control form-control-clean border-start-0 ps-0"
                                     placeholder="Buscar por producto..." value="{{ $busqueda ?? '' }}">
                             </div>
                         </div>
@@ -191,6 +191,7 @@
                                             {{ $option }}
                                         </option>
                                     @endforeach
+                                    <option value="all" {{ ($perPage ?? 10) == 'all' ? 'selected' : '' }}>Todos</option>
                                 </select>
                             </div>
                         </div>
@@ -325,15 +326,15 @@
                 const column = this.dataset.column;
                 const currentUrl = new URL(window.location.href);
                 let direction = 'asc';
-                
+
                 if (currentUrl.searchParams.get('sort') === column) {
                     direction = currentUrl.searchParams.get('direction') === 'asc' ? 'desc' : 'asc';
                 }
-                
+
                 const params = new URLSearchParams(window.location.search);
                 params.set('sort', column);
                 params.set('direction', direction);
-                
+
                 fetchAdjustments(`{{ route('productos.historialAjustes') }}?${params.toString()}`);
             });
         });
@@ -342,7 +343,7 @@
     function fetchAdjustments(url = null) {
         const searchInput = document.querySelector('input[name="busqueda"]');
         const perPageSelect = document.getElementById('per_page');
-        
+
         let fetchUrl = url;
         if (!fetchUrl) {
             const params = new URLSearchParams(window.location.search);
@@ -352,17 +353,17 @@
         }
 
         tableContainer.style.opacity = '0.6';
-        
+
         fetch(fetchUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(response => response.text())
             .then(html => {
                 const parser = new DOMParser();
                 const newDoc = parser.parseFromString(html, 'text/html');
                 const newContent = newDoc.getElementById('table-container').innerHTML;
-                
+
                 tableContainer.innerHTML = newContent;
                 tableContainer.style.opacity = '1';
-                
+
                 window.history.pushState({}, '', fetchUrl);
                 initializeEvents();
             })

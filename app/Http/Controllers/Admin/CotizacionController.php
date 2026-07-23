@@ -27,7 +27,7 @@ class CotizacionController extends Controller
         $this->cotizacionService = $cotizacionService;
         $this->middleware('role_or_permission:ADMINISTRADOR|Administrador|Admin|Super Admin|Trabajador Almacén|cajero|ver-cotizacion|crear-cotizacion|mostrar-cotizacion|eliminar-cotizacion', ['only' => ['index', 'show']]);
         $this->middleware('role_or_permission:ADMINISTRADOR|Administrador|Admin|Super Admin|Trabajador Almacén|cajero|crear-cotizacion', ['only' => ['create', 'store']]);
-        $this->middleware('role_or_permission:ADMINISTRADOR|Administrador|Admin|Super Admin|Trabajador Almacén|cajero|editar-cotizacion', ['only' => ['edit', 'update']]);
+        $this->middleware('role_or_permission:ADMINISTRADOR|Administrador|Admin|Super Admin|Trabajador Almacén|editar-cotizacion', ['only' => ['edit', 'update']]);
         $this->middleware('role_or_permission:ADMINISTRADOR|Administrador|Admin|Super Admin|Trabajador Almacén|cajero|eliminar-cotizacion', ['only' => ['destroy']]);
     }
 
@@ -59,7 +59,8 @@ class CotizacionController extends Controller
         if ($dateFrom) $query->whereDate('fecha_hora', '>=', $dateFrom);
         if ($dateTo) $query->whereDate('fecha_hora', '<=', $dateTo);
 
-        $cotizaciones = $query->orderBy($sort, $direction)->paginate($perPage);
+        $perPageValue = $perPage === 'all' ? 1000000 : (in_array((int)$perPage, [5, 10, 15, 20, 25]) ? (int)$perPage : 10);
+        $cotizaciones = $query->orderBy($sort, $direction)->paginate($perPageValue);
 
         if ($request->ajax()) {
             return view('admin.cotizacion.index', compact('cotizaciones', 'busqueda', 'dateFrom', 'dateTo', 'perPage', 'sort', 'direction'));
@@ -74,10 +75,10 @@ class CotizacionController extends Controller
         $clientes = Cliente::with('persona')->get();
         $proveedores = Proveedor::with('persona')->get();
         $comprobantes = Comprobante::all();
-        
+
         $userAlmacenId = auth()->user()->almacen_id;
         $almacenes = $userAlmacenId ? Almacen::where('id', $userAlmacenId)->get() : Almacen::where('estado', 1)->get();
-        
+
         $nextCotizacionNumber = $this->getNextNumero();
 
         return view('admin.cotizacion.create', compact('productos', 'clientes', 'proveedores', 'almacenes', 'nextCotizacionNumber', 'comprobantes'));
@@ -143,7 +144,7 @@ class CotizacionController extends Controller
     public function show(Cotizacion $cotizacion)
     {
         $cotizacion->load(['cliente.persona', 'proveedor.persona', 'user', 'almacen', 'detalles.producto']);
-        
+
         if (request()->ajax() || request()->wantsJson()) {
             $telefono = optional(optional($cotizacion->cliente)->persona)->telefono
                 ?? optional(optional($cotizacion->proveedor)->persona)->telefono;
@@ -239,6 +240,17 @@ class CotizacionController extends Controller
 
     public function convertirVenta(Request $request, Cotizacion $cotizacion)
     {
+        $user = auth()->user();
+        $puedeConvertir = $user->can('editar-cotizacion')
+            || ($this->esCajero($user) && (int) $cotizacion->user_id === (int) $user->id);
+
+        if (!$puedeConvertir) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No tiene permiso para convertir esta cotización a venta.'
+            ], 403);
+        }
+
         try {
             $this->cotizacionService->convertirAVenta($cotizacion, $request->all());
             return response()->json(['success' => true, 'message' => 'Cotización convertida a Venta exitosamente']);
@@ -249,6 +261,13 @@ class CotizacionController extends Controller
 
     public function convertirCompra(Request $request, Cotizacion $cotizacion)
     {
+        if (!auth()->user()->can('editar-cotizacion')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No tiene permiso para convertir esta cotización a compra.'
+            ], 403);
+        }
+
         try {
             $this->cotizacionService->convertirACompra($cotizacion, $request->all());
             return response()->json(['success' => true, 'message' => 'Cotización convertida a Compra exitosamente']);
@@ -262,6 +281,13 @@ class CotizacionController extends Controller
         $cotizacion->load(['cliente.persona', 'proveedor.persona', 'user', 'almacen', 'detalles.producto']);
         $pdf = Pdf::loadView('admin.cotizacion.pdf', compact('cotizacion'));
         return $pdf->stream("COT-{$cotizacion->numero_cotizacion}.pdf");
+    }
+
+    private function esCajero($user): bool
+    {
+        return $user->getRoleNames()->contains(function ($role) {
+            return mb_strtolower(trim($role), 'UTF-8') === 'cajero';
+        });
     }
 
     private function getNextNumero()

@@ -38,13 +38,13 @@ class MarcaController extends Controller
             ->route('marcas.index')
             ->with('success', 'Marca registrada correctamente');
     }
-    
+
     public function edit(Marca $marca)
     {
         return view('admin.marca.edit',compact('marca'));
     }
 
-    
+
     public function update(UpdateMarcaRequest $request, Marca $marca)
     {
         $marca->update($request->validated());

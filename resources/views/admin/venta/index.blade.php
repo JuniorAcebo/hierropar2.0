@@ -91,6 +91,7 @@
                                             {{ $option }}
                                         </option>
                                     @endforeach
+                                    <option value="all" {{ ($perPage ?? 10) == 'all' ? 'selected' : '' }}>Todos</option>
                                 </select>
                             </div>
                         </div>
@@ -102,9 +103,9 @@
                     </div>
 
                     <div class="row g-3 align-items-end mt-1">
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="text-muted small d-block mb-1">Metodo</label>
-                            <select name="metodo_pago" class="form-select form-select-sm" style="border-radius: 6px;">
+                            <select name="metodo_pago" id="metodo_pago" class="form-select form-select-sm" style="border-radius: 6px;">
                                 <option value="">Todos</option>
                                 <option value="efectivo" {{ ($metodoPago ?? '') === 'efectivo' ? 'selected' : '' }}>Efectivo</option>
                                 <option value="debito" {{ ($metodoPago ?? '') === 'debito' ? 'selected' : '' }}>Débito</option>
@@ -112,15 +113,39 @@
                                 <option value="deposito" {{ ($metodoPago ?? '') === 'deposito' ? 'selected' : '' }}>Depósito</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
+                            <label class="text-muted small d-block mb-1">Vendedor</label>
+                            <select name="user_id" id="user_id" class="form-select form-select-sm" style="border-radius: 6px;">
+                                <option value="">Todos</option>
+                                @foreach($usuarios as $usuario)
+                                    <option value="{{ $usuario->id }}" {{ ($userId ?? '') == $usuario->id ? 'selected' : '' }}>
+                                        {{ $usuario->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="text-muted small d-block mb-1">Cliente</label>
+                            <select name="cliente_id" id="cliente_id" class="form-select form-select-sm" style="border-radius: 6px;">
+                                <option value="">Todos</option>
+                                @foreach($clientesIndex as $cliente)
+                                    @if($cliente->persona)
+                                        <option value="{{ $cliente->id }}" {{ ($clienteId ?? '') == $cliente->id ? 'selected' : '' }}>
+                                            {{ $cliente->persona->razon_social }}
+                                        </option>
+                                    @endif
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-2">
                             <label class="text-muted small d-block mb-1">Desde</label>
                             <input type="date" name="date_from" class="form-control form-control-sm" value="{{ $dateFrom ?? '' }}" style="border-radius: 6px;">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="text-muted small d-block mb-1">Hasta</label>
                             <input type="date" name="date_to" class="form-control form-control-sm" value="{{ $dateTo ?? '' }}" style="border-radius: 6px;">
                         </div>
-                        <div class="col-md-3 text-end">
+                        <div class="col-md-2 text-end">
                             <button type="submit" class="btn btn-primary btn-sm" style="border-radius: 6px;">
                                 <i class="fas fa-filter me-1"></i> Filtrar
                             </button>
@@ -317,9 +342,10 @@
                                             @endcan
 
                                             @can('eliminar-venta')
-                                                <button type="button" class="btn-icon-soft delete"
-                                                        data-bs-toggle="modal"
-                                                        data-bs-target="#confirmModal-{{ $venta->id }}"
+                                                <button type="button" class="btn-icon-soft delete btn-eliminar-venta"
+                                                        data-venta-id="{{ $venta->id }}"
+                                                        data-venta-nombre="{{ $venta->numero_comprobante }}"
+                                                        data-delete-url="{{ route('ventas.destroy', $venta->id) }}"
                                                         title="Eliminar">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
@@ -328,29 +354,7 @@
                                     </td>
                                 </tr>
 
-                                <!-- Modal de confirmacion -->
-                                <div class="modal fade" id="confirmModal-{{ $venta->id }}" tabindex="-1" aria-hidden="true">
-                                    <div class="modal-dialog modal-dialog-centered">
-                                        <div class="modal-content modal-content-clean">
-                                            <div class="modal-header modal-header-clean">
-                                                <h5 class="modal-title fs-6">Confirmar Eliminacion</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body p-4 text-center">
-                                                <h6 class="mb-3">¿Eliminar Venta?</h6>
-                                                <p class="text-muted small mb-4">Se eliminara el registro de venta y se devolvera el stock a los almacenes correspondientes.</p>
-                                                <div class="d-flex justify-content-center gap-2">
-                                                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
-                                                    <form action="{{ route('ventas.destroy', $venta->id) }}" method="POST" class="d-inline">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="btn btn-outline-danger btn-sm px-3">Eliminar</button>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+
                             @endforeach
                         </tbody>
 
@@ -387,7 +391,7 @@
                         Mostrando {{ $ventas->firstItem() }} - {{ $ventas->lastItem() }} de {{ $ventas->total() }} registros
                     </div>
                     <div>
-                        {{ $ventas->appends(['busqueda' => $busqueda ?? '', 'per_page' => $perPage ?? 10, 'sort' => $sort ?? '', 'direction' => $direction ?? ''])->links() }}
+                        {{ $ventas->appends(['busqueda' => $busqueda ?? '', 'per_page' => $perPage ?? 10, 'sort' => $sort ?? '', 'direction' => $direction ?? '', 'metodo_pago' => $metodoPago ?? '', 'estado_pago' => $estadoPago ?? '', 'date_from' => $dateFrom ?? '', 'date_to' => $dateTo ?? '', 'user_id' => $userId ?? '', 'cliente_id' => $clienteId ?? ''])->links() }}
                     </div>
                 </div>
             </div>
@@ -433,6 +437,24 @@
                                 @endcan
                                 <button type="button" class="btn btn-light btn-sm px-4" data-bs-dismiss="modal">Cerrar</button>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal UNICO de confirmacion de eliminacion (fuera del loop) -->
+            <div class="modal fade" id="confirmDeleteVentaModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content modal-content-clean">
+                        <div class="modal-header modal-header-clean">
+                            <h5 class="modal-title fs-6">Confirmar Eliminación</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4 text-center">
+                            <h6 class="mb-3">¿Eliminar Venta?</h6>
+                            <p class="text-muted small mb-2">Se eliminará la venta <strong id="deleteVentaNombre"></strong></p>
+                            <p class="text-muted small mb-4">Se eliminará el registro de venta y se devolverá el stock a los almacenes correspondientes.</p>
+                            <div class="d-flex justify-content-center gap-2" id="deleteVentaActions"></div>
                         </div>
                     </div>
                 </div>
@@ -747,12 +769,18 @@
     function fetchVentas(url = null) {
         const searchInput = document.querySelector('input[name="busqueda"]');
         const perPageSelect = document.getElementById('per_page');
+        const metodoPagoSelect = document.getElementById('metodo_pago');
+        const userIdSelect = document.getElementById('user_id');
+        const clienteIdSelect = document.getElementById('cliente_id');
 
         let fetchUrl = url;
         if (!fetchUrl) {
             const params = new URLSearchParams(window.location.search);
             if (searchInput) params.set('busqueda', searchInput.value);
             if (perPageSelect) params.set('per_page', perPageSelect.value);
+            if (metodoPagoSelect) params.set('metodo_pago', metodoPagoSelect.value);
+            if (userIdSelect) params.set('user_id', userIdSelect.value);
+            if (clienteIdSelect) params.set('cliente_id', clienteIdSelect.value);
             fetchUrl = `{{ route('ventas.index') }}?${params.toString()}`;
         }
 
@@ -1027,6 +1055,32 @@
             Swal.fire('Error', 'No se pudo actualizar el estado', 'error');
         });
     }
+
+    // ====== MODAL DINÁMICO: Confirmar Eliminar Venta ======
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.btn-eliminar-venta');
+        if (!btn) return;
+
+        const nombre    = btn.dataset.ventaNombre;
+        const deleteUrl = btn.dataset.deleteUrl;
+        const csrf      = '{{ csrf_token() }}';
+
+        const nombreEl  = document.getElementById('deleteVentaNombre');
+        const actionsEl = document.getElementById('deleteVentaActions');
+
+        if (nombreEl) nombreEl.textContent = `Nro: ${nombre}`;
+
+        actionsEl.innerHTML = `
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
+            <form action="${deleteUrl}" method="POST" class="d-inline">
+                <input type="hidden" name="_token" value="${csrf}">
+                <input type="hidden" name="_method" value="DELETE">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">Eliminar</button>
+            </form>
+        `;
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('confirmDeleteVentaModal')).show();
+    });
 </script>
 @endpush
 

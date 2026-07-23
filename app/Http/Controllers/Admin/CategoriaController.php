@@ -45,7 +45,7 @@ class CategoriaController extends Controller
         return view('admin.categoria.edit', ['categoria' => $categoria]);
     }
 
-   
+
     public function update(UpdateCategoriaRequest $request, Categoria $categoria)
     {
 
@@ -57,6 +57,3 @@ class CategoriaController extends Controller
     }
 
 }
-
-
-

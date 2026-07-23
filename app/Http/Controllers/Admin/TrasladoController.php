@@ -36,9 +36,7 @@ class TrasladoController extends Controller
         $perPage  = $request->get('per_page', 10);
 
         // Validar perPage
-        if (!in_array($perPage, [5,10,15,20,25])) {
-            $perPage = 10;
-        }
+        $perPageValue = $perPage === 'all' ? 1000000 : (in_array((int)$perPage, [5,10,15,20,25]) ? (int)$perPage : 10);
 
         // Construir query
         $query = Traslado::with([
@@ -67,7 +65,7 @@ class TrasladoController extends Controller
         }
 
         // Ordenar y paginar
-        $traslados = $query->orderBy('fecha_hora', 'desc')->paginate($perPage);
+        $traslados = $query->orderBy('fecha_hora', 'desc')->paginate($perPageValue);
 
         // Traer almacenes activos (opcional, para filtros)
         $almacenes = Almacen::where('estado', true)->get();
@@ -92,7 +90,7 @@ class TrasladoController extends Controller
     public function create()
     {
         $user = auth()->user();
-        
+
         // Si es trabajador (tiene almacen), mostrar solo su almacen como origen
         if ($user->almacen_id) {
             $almacenes = Almacen::where('id', $user->almacen_id)->get();
@@ -234,7 +232,7 @@ class TrasladoController extends Controller
         }
 
         $traslado->load(['detalles.producto.inventarios']);
-        
+
         // Si es trabajador, mostrar solo su almacen como origen
         if ($user->almacen_id) {
             $almacenes = Almacen::where('id', $user->almacen_id)->get();
@@ -243,7 +241,7 @@ class TrasladoController extends Controller
             $almacenes = Almacen::all();
             $almacenesDestino = Almacen::where('estado', true)->get();
         }
-        
+
         $productos = Producto::with('inventarios')
             ->where('estado', 1)
             ->get();
@@ -317,7 +315,7 @@ class TrasladoController extends Controller
             $traslado->delete();
 
             DB::commit();
-            
+
             return redirect()->route('traslados.index')->with('success', 'Traslado eliminado correctamente.');
 
         } catch (Exception $e) {
@@ -356,7 +354,7 @@ class TrasladoController extends Controller
             }
 
             $filename = 'traslados_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
-            
+
             return Excel::download(
                 new TrasladosExport($traslados, $includeDetalles, $includeCosto, $includeUsuario),
                 $filename

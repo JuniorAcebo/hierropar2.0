@@ -53,7 +53,7 @@ class UserController extends Controller
             //Preparar datos del usuario
             $userData = $request->validated();
             $userData['password'] = Hash::make($userData['password']);
-            
+
             //Crear usuario
             $user = User::create($userData);
 
@@ -96,7 +96,7 @@ class UserController extends Controller
             DB::beginTransaction();
 
             $userData = $request->validated();
-            
+
             //Manejar password
             if (!empty($userData['password'])) {
                 $userData['password'] = Hash::make($userData['password']);
